@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CoverPage Studio — Gravity Theme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<!-- LINK TO YOUR CSS FILE -->
+<link rel="stylesheet" href="style.css">
+
+<!-- IMPORT MAP FOR THREE.JS -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- FIXED BACKGROUND GRADIENT -->
+<div class="bg-layer" id="bgLayer"></div>
+
+<!-- WEBGL LAYER (Gravity Spheres) -->
+<div class="webgl-layer" id="webgl"></div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-status" id="loaderStatus">Calibrating workspace</div>
+    <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+    <div class="loader-counter" id="loaderCounter">000%</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header" id="siteHeader">
+  <div class="header-left"><a href="#" class="wordmark">COVERPAGE</a></div>
+  <nav class="header-nav">
+    <a href="#app">Build</a>
+    <a href="#preview">Preview</a>
+    <a href="#legal">Legal</a>
+  </nav>
+  <div class="header-actions">
+    <button class="contact-pill" id="headerDownloadBtn">
+      <span>Download PDF</span>
+      <span class="orb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<!-- 01 — HERO -->
+<section class="section hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-left pe">
+      <p class="eyebrow">[ Digital studio tool ]</p>
+      <h1 class="hero-title">Less noise. More covers.</h1>
+    </div>
+    <div class="hero-right pe">
+      <p class="hero-para">Generate clean, printable academic cover pages in seconds. No sign-up, no data tracking.</p>
+      <p class="hero-credit">© 2026 — CoverPage Studio</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 — APP (FORM & PREVIEW) -->
+<section class="section section-app" id="app">
+  <div class="app-grid">
+    
+    <!-- FORM COLUMN -->
+    <div class="form-col pe">
+      
+      <!-- 1. College & Course -->
+      <section class="form-panel reveal">
+        <div class="form-panel-inner">
+          <div class="form-head"><span class="idx">01</span> College &amp; Course</div>
+          
+          <div class="field">
+            <label>College / Institution Name</label>
+            <input type="text" id="fCollege" value="Techno College of Engineering Agartala">
+          </div>
+          <div class="field">
+            <label>Course / Program Name</label>
+            <input type="text" id="fCourse" placeholder="e.g. Diploma, B.Tech or M.Tech">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Subject Name</label>
+              <input type="text" id="fSubject" placeholder="e.g. English, Maths, Physics">
+            </div>
+            <div class="field">
+              <label>Paper Code</label>
+              <input type="text" id="fPaperCode" placeholder="e.g. BS-101, BS-105">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Semester / Year</label>
+              <input type="text" id="fSemester" placeholder="e.g. 1st">
+            </div>
+            <div class="field">
+              <label>Submission Date</label>
+              <input type="date" id="fDate">
+            </div>
+          </div>
+          <div class="field">
+            <label>Submission Type</label>
+            <select id="fType">
+              <option value="Lab Copy" selected>Lab Copy</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Mini Project Report">Mini Project Report</option>
+              <option value="Major Project Report">Major Project Report</option>
+              <option value="Project Report">Project Report</option>
+              <option value="Internship Report">Internship Report</option>
+              <option value="Seminar Report">Seminar Report</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Logo -->
+      <section class="form-panel reveal" style="--rd:0.1s">
+        <div class="form-panel-inner">
+          <div class="form-head"><span class="idx">02</span> Logo / Emblem</div>
+          
+          <label class="upload-area" id="uploadArea" for="logoUpload">
+            <input type="file" id="logoUpload" accept="image/*" hidden>
+            <div class="upload-icon">📤</div>
+            <div class="upload-text">
+              <strong>Upload Custom Logo</strong>
+              <span class="upload-hint">PNG, JPG, SVG</span>
+            </div>
+          </label>
+          <div id="logoUploadPreview" style="margin-bottom: 16px;"></div>
+          
+          <div class="emblem-title">Quick Select Emblem</div>
+          <div class="emblem-grid" id="emblemGrid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Faculty -->
+      <section class="form-panel reveal" style="--rd:0.2s">
+        <div class="form-panel-inner">
+          <div class="form-head"><span class="idx">03</span> Faculty Details</div>
+          <div class="field">
+            <label>Department / Branch</label>
+            <input type="text" id="fFacultyDept" placeholder="e.g. Basic Science and Humanities">
+          </div>
+          <div class="field">
+            <label>Faculty Name</label>
+            <input type="text" id="fFacultyName" placeholder="e.g. Dr. Dibyendu Dey">
+          </div>
+          <div class="field">
+            <label>Designation</label>
+            <input type="text" id="fFacultyDesig" placeholder="e.g. Assistant Professor">
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Student -->
+      <section class="form-panel reveal" style="--rd:0.3s">
+        <div class="form-panel-inner">
+          <div class="form-head"><span class="idx">04</span> Student Details</div>
+          <div class="field">
+            <label>Student Name</label>
+            <input type="text" id="fStudentName" placeholder="e.g. Bishmoy Sarkar">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Student ID</label>
+              <input type="text" id="fStudentId" placeholder="e.g. 243040*****">
+            </div>
+            <div class="field">
+              <label>TU Number</label>
+              <input type="text" id="fTUNumber" placeholder="e.g. 26630*****">
+            </div>
+          </div>
+          <div class="field">
+            <label>Department</label>
+            <input type="text" id="fStudentDept" placeholder="e.g. Computer Science & Engineering">
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PREVIEW COLUMN -->
+    <div class="preview-panel pe reveal" id="preview" style="--rd:0.15s">
+      
+      <div class="preview-header">
+        <div class="preview-title">Live Preview</div>
+        <select id="paperSize" class="paper-select">
+          <option value="a4">A4 Paper</option>
+          <option value="letter">Letter</option>
+        </select>
+      </div>
+
+      <div class="preview-frame">
+        <div class="cover-page" id="coverPage">
+          <div class="cover-frame">
+            
+            <div class="cover-type-top" id="pv-type">Lab Copy</div>
+            <div class="cover-college" id="pv-college">Techno College of Engineering Agartala</div>
+            
+            <div class="cover-subject-line">Course Title: <span id="pv-subject">Physics Laboratory</span></div>
+            <div class="cover-subject-line">Course Code: <span id="pv-paperCode">BS - 105</span></div>
+
+            <div class="cover-logo" id="pv-logo"></div>
+
+            <div class="cover-section-title">Submitted to</div>
+            <div class="cover-detail-bold" id="pv-facultyName">Faculty Name</div>
+            <div class="cover-detail-normal" id="pv-facultyDesig">Assistant Professor</div>
+            <div class="cover-detail-normal" id="pv-facultyDept">Department</div>
+            <div class="cover-detail-normal" id="pv-facultyCollege">Techno College of Engineering Agartala</div>
+
+            <div class="cover-section-title">Submitted by</div>
+            <div class="cover-detail-bold" id="pv-studentName">Student Name</div>
+            <div class="cover-detail-bold" id="pv-studentIdLine" style="font-weight: normal; margin-top: 0.5cqw;">
+              <span style="font-weight: bold;">Student ID:</span> <span id="pv-studentId">—</span>
+            </div>
+            <div class="cover-detail-bold" id="pv-studentDeptLine" style="font-weight: normal;">
+              <span style="font-weight: bold;">Department:</span> <span id="pv-studentDept">Department</span>
+            </div>
+            <div class="cover-detail-bold" id="pv-semesterLine" style="font-weight: normal;">
+              <span style="font-weight: bold;">Semester:</span> <span id="pv-semester">—</span>
+            </div>
+
+            <div class="cover-date-bottom" id="pv-dateLine">
+              Date of Submission - <span id="pv-date">—</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <label class="consent-box">
+        <input type="checkbox" id="consentCheck">
+        <span>I consent to the details I enter being used only to generate this cover page in my browser. No data is uploaded. See <a href="#" data-open-modal="privacy">Privacy Policy</a>.</span>
+      </label>
+
+      <div class="preview-actions">
+        <button type="button" id="downloadBtn" class="btn btn-primary">Download PDF</button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">Reset</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 03 — RELEASE -->
+<section class="section section-release" id="team">
+  <div class="pe reveal">
+    <p class="label">[ 03 — Ready ]</p>
+    <h2 class="release-h">And then,<br>weightless.</h2>
+    <p class="body-p" style="margin: 32px auto 0; max-width: 28rem; font-size: 16px; color: #404040;">
+      Your cover page is ready. Download the PDF, print it, and submit with confidence. Less noise.
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="legal">
+  <div class="footer-glow-a"></div>
+  <div class="footer-glow-b"></div>
+
+  <div class="marquee">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <div class="footer-body">
+    <div class="footer-grid">
+      <div class="footer-cta pe reveal-fast">
+        <p class="footer-eyebrow">[ Let's collaborate ]</p>
+        <h3 class="footer-h">Ready to build<br>your cover?</h3>
+        
+        <a class="email-pill" href="https://www.instagram.com/bishmoy_sarkar" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 16px; margin-top: 36px; padding: 8px 8px 8px 28px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); text-decoration: none; color: #fff; transition: background .3s ease;">
+          <span style="font-family: var(--font-raleway); font-weight: 500; font-size: 16px;">Go to Builder</span>
+          <span class="orb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="footer-links pe reveal-fast" style="--rd:0.1s">
+... ( Click on "Go to builder and do follow me"
+      </div>
+
+      <div class="footer-links pe reveal-fast" style="--rd:0.1s">
+        <div class="footer-columns">
+          <div class="footer-col">
+          </div>
+          <div class="footer-col">
+            <p class="footer-col-title">Legal</p>
+            <ul>
+              <li><button class="footer-link" data-open-modal="privacy" style="background:none;border:none;padding:0;color:rgba(255,255,255,0.75);cursor:pointer;font-family:inherit;font-size:inherit;">Privacy Policy</button></li>
+              <li><button class="footer-link" data-open-modal="terms" style="background:none;border:none;padding:0;color:rgba(255,255,255,0.75);cursor:pointer;font-family:inherit;font-size:inherit;">Terms & Conditions</button></li>
+              <li><button class="footer-link" data-open-modal="refund" style="background:none;border:none;padding:0;color:rgba(255,255,255,0.75);cursor:pointer;font-family:inherit;font-size:inherit;">Refund Policy</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="wordmark" style="color: #fff; font-size: 16px; letter-spacing: 0.22em;">COVERPAGE</span>
+        <span class="dot" style="width: 6px; height: 6px; border-radius: 999px; background: #2f69ff;"></span>
+        <span style="font-family: var(--font-mono); font-size: 11px;">© 2026 — All rights reserved.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal" id="modal-privacy">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close-modal>✕</button>
+    <h2>Privacy Policy</h2>
+    <p class="modal-updated">Last updated: 2026</p>
+    <div class="modal-body">
+      <p>CoverPage Studio runs entirely in your browser. <strong>No personal data is transmitted to any server.</strong></p>
+      <h3>Data Retention</h3>
+      <p>Form data and uploaded logos exist only in your browser tab. Closing the tab clears them. We do not use cookies or analytics.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-terms">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close-modal>✕</button>
+    <h2>Terms & Conditions</h2>
+    <p class="modal-updated">Last updated: 2026</p>
+    <div class="modal-body">
+      <p>This tool is provided "as is" without warranty. You are responsible for verifying that the generated cover page matches your institution's format.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-refund">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close-modal>✕</button>
+    <h2>Refund & Cancellation</h2>
+    <p class="modal-updated">Last updated: 2026</p>
+    <div class="modal-body">
+      <p><strong>Status: Not Applicable (N/A).</strong></p>
+      <p>This is a completely free tool. We do not collect payments, so refunds and cancellations do not apply.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PDF LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- LINK TO YOUR JAVASCRIPT FILE -->
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
